@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://6i3m071v006j"]
+
+[ext_resource type="Script" uid="uid://b8qmow28fnwhb" path="res://Scripts/VoxelWorldSystem/ChunkWatcher.cs" id="1_e2o6t"]
+[ext_resource type="Script" uid="uid://cx5ll3r3xgcmi" path="res://Scripts/VoxelWorldSystem/WorldManager.cs" id="1_feb5d"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_e2o6t"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_feb5d"]
+sky_material = SubResource("ProceduralSkyMaterial_e2o6t")
+
+[sub_resource type="Environment" id="Environment_fc0e3"]
+background_mode = 2
+sky = SubResource("Sky_feb5d")
+glow_enabled = true
+
+[sub_resource type="CSharpScript" id="CSharpScript_fc0e3"]
+script/source = "using Godot;
+using System;
+
+public partial class Camera3d : Camera3D
+{
+	// Called when the node enters the scene tree for the first time.
+	public override void _Ready()
+	{
+	}
+
+	// Called every frame. 'delta' is the elapsed time since the previous frame.
+	public override void _Process(double delta)
+	{
+	}
+}
+"
+
+[node name="Game" type="Node" unique_id=1241964930]
+script = ExtResource("1_feb5d")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=746198667]
+environment = SubResource("Environment_fc0e3")
+
+[node name="Label3D" type="Label3D" parent="." unique_id=1293086208]
+text = "Start"
+
+[node name="ChunkWatcher" type="Node" parent="." unique_id=472057750 node_paths=PackedStringArray("target")]
+script = ExtResource("1_e2o6t")
+target = NodePath("../Camera3D")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1360580264]
+script = SubResource("CSharpScript_fc0e3")
