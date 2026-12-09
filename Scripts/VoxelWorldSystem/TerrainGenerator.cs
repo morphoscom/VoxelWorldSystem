@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public static class TerrainGenerator
 {
@@ -17,41 +18,48 @@ public static class TerrainGenerator
 		_fastNoiseLite.Seed = _seed;
 	}
 
-	public static Chunk GenerateTerrain(Vector3I chunkCoordinate, Chunk chunk)
+	public static Dictionary<Vector3I,Chunk> GenerateTerrain(Dictionary<Vector3I,Chunk> chunks)
 	{
-		for (int x = 0; x < Chunk.SIZE;x++)
+		Dictionary<Vector3I,Chunk> newChunks = new();
+
+		foreach ((Vector3I coordinate,Chunk chunk) in chunks)
 		{
-			for (int y = 0; y < Chunk.SIZE;y++)
+			for (int x = 0; x < Chunk.SIZE;x++)
 			{
-				for (int z = 0; z < Chunk.SIZE;z++)
+				for (int y = 0; y < Chunk.SIZE;y++)
 				{
-					Vector3I voxelCoordinate = new Vector3I(x,y,z);
-					Vector3I voxelPosition = Chunk.ConvertToVoxelPos(chunkCoordinate, voxelCoordinate); 
+					for (int z = 0; z < Chunk.SIZE;z++)
+					{
+						Vector3I voxelCoordinate = new Vector3I(x,y,z);
+						Vector3I voxelPosition = Chunk.ConvertToVoxelPos(coordinate, voxelCoordinate); 
 
-					int valueY = (int)(_fastNoiseLite.GetNoise2D(voxelPosition.X,voxelPosition.Z) * _amplitude + _offset);
+						int valueY = (int)(_fastNoiseLite.GetNoise2D(voxelPosition.X,voxelPosition.Z) * _amplitude + _offset);
 
-					int depth = valueY - voxelPosition.Y;
+						int depth = valueY - voxelPosition.Y;
 
-					if (depth < 0)
-					{
-						continue;
-					}
-					else if(depth == 0)
-					{
-						chunk.SetVoxel(voxelCoordinate,VoxelTypeEnum.Grass);
-					}
-					else if(depth <= 5)
-					{
-						chunk.SetVoxel(voxelCoordinate,VoxelTypeEnum.Dirt);
-					}
-					else if(depth <= 50)
-					{
-						chunk.SetVoxel(voxelCoordinate,VoxelTypeEnum.Stone);
+						if (depth < 0)
+						{
+							continue;
+						}
+						else if(depth == 0)
+						{
+							chunk.SetVoxel(voxelCoordinate,VoxelTypeEnum.Grass);
+						}
+						else if(depth <= 5)
+						{
+							chunk.SetVoxel(voxelCoordinate,VoxelTypeEnum.Dirt);
+						}
+						else if(depth <= 50)
+						{
+							chunk.SetVoxel(voxelCoordinate,VoxelTypeEnum.Stone);
+						}
 					}
 				}
 			}
+
+			newChunks.Add(coordinate,chunk);
 		}
 
-		return chunk;
+		return newChunks;
 	}
 }

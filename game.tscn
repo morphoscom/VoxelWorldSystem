@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b8qmow28fnwhb" path="res://Scripts/VoxelWorldSystem/ChunkWatcher.cs" id="1_e2o6t"]
 [ext_resource type="Script" uid="uid://cx5ll3r3xgcmi" path="res://Scripts/VoxelWorldSystem/WorldManager.cs" id="1_feb5d"]
 [ext_resource type="Script" uid="uid://bl35ekmds15k1" path="res://Scripts/Camera3d.cs" id="2_feb5d"]
+[ext_resource type="Script" uid="uid://dyx0t07e02hx5" path="res://Scripts/VoxelWorldSystem/ChunkRender.cs" id="4_fc0e3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_e2o6t"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -19,15 +20,18 @@ glow_enabled = true
 [node name="Game" type="Node" unique_id=1241964930]
 script = ExtResource("1_feb5d")
 
+[node name="ChunkWatcher" type="Node" parent="." unique_id=472057750 node_paths=PackedStringArray("target")]
+script = ExtResource("1_e2o6t")
+target = NodePath("../Camera3D")
+
+[node name="ChunkRender" type="StaticBody3D" parent="." unique_id=268128733]
+script = ExtResource("4_fc0e3")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=746198667]
 environment = SubResource("Environment_fc0e3")
 
 [node name="Label3D" type="Label3D" parent="." unique_id=1293086208]
 text = "Start"
-
-[node name="ChunkWatcher" type="Node" parent="." unique_id=472057750 node_paths=PackedStringArray("target")]
-script = ExtResource("1_e2o6t")
-target = NodePath("../Camera3D")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1360580264]
 script = ExtResource("2_feb5d")

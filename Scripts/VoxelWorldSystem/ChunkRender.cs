@@ -8,7 +8,7 @@ public partial class ChunkRender : StaticBody3D
     {
         VertexColorUseAsAlbedo = true
     };
-    
+
 	private readonly struct Face
     {
         public Vector3I Direction {get;}
@@ -28,7 +28,7 @@ public partial class ChunkRender : StaticBody3D
             Normal = normal;
         }
     }
-    private readonly Face[] _faces =
+    private static readonly Face[] _faces =
     {
         // Right (+X)
         new(
@@ -91,81 +91,88 @@ public partial class ChunkRender : StaticBody3D
         )
     };
     // TODO: Сместить координаты на (0,0,0) для экономии памяти на больших растояниях
-    public ArrayMesh Build(Vector3I coordinate, Chunk chunk, Dictionary<Vector3I,Chunk> neighborsChunks)
+    static public Dictionary<Vector3I,ArrayMesh> Build(Dictionary<Vector3I,(Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> chunks)
     {
-        ArgumentNullException.ThrowIfNull(chunk);
+        Dictionary<Vector3I,ArrayMesh> arrayMeshes = new();
 
-        SurfaceTool surface = new();
-        surface.Begin(Mesh.PrimitiveType.Triangles);
-
-        bool hasGeometry = false;
-
-        for(int x = 0; x < Chunk.SIZE; x++)
+        foreach ((Vector3I coordinate, (Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks) data) in chunks)
         {
-            for(int y = 0; y < Chunk.SIZE; y++)
+            ArgumentNullException.ThrowIfNull(data.originChunk);
+
+            SurfaceTool surface = new();
+            surface.Begin(Mesh.PrimitiveType.Triangles);
+
+            bool hasGeometry = false;
+
+            for(int x = 0; x < Chunk.SIZE; x++)
             {
-                for(int z = 0; z < Chunk.SIZE; z++)
+                for(int y = 0; y < Chunk.SIZE; y++)
                 {
-                    Vector3I voxelCoordinate = new(x,y,z);
-
-                    Voxel voxel = chunk.GetVoxel(voxelCoordinate);
-
-                    if (voxel.Type == VoxelTypeEnum.Air)
-                        continue;
-
-                    foreach(Face face in _faces)
+                    for(int z = 0; z < Chunk.SIZE; z++)
                     {
-                        Vector3I neighborVoxelCoordinate = voxelCoordinate + face.Direction; 
+                        Vector3I voxelCoordinate = new(x,y,z);
 
-                        Voxel neighborVoxel;
+                        Voxel voxel = data.originChunk.GetVoxel(voxelCoordinate);
 
-                        if (neighborVoxelCoordinate.X < 0 || neighborVoxelCoordinate.X >= Chunk.SIZE ||
-                            neighborVoxelCoordinate.Y < 0 || neighborVoxelCoordinate.Y >= Chunk.SIZE ||
-                            neighborVoxelCoordinate.Z < 0 || neighborVoxelCoordinate.Z >= Chunk.SIZE)
+                        if (voxel.Type == VoxelTypeEnum.Air)
+                            continue;
+
+                        foreach(Face face in _faces)
                         {
-                            Vector3I neighborChunkCoordinate = coordinate + face.Direction;
-                            Vector3I neighborChunkPosition = ChunkManager.ConvertToChunkPos(neighborChunkCoordinate);
+                            Vector3I neighborVoxelCoordinate = voxelCoordinate + face.Direction; 
 
-                            Vector3I voxelPosition = Chunk.ConvertToVoxelPos(coordinate,voxelCoordinate);
+                            Voxel neighborVoxel;
 
-                            Vector3I neighborVoxelPosition = voxelPosition + face.Direction;
-                            neighborVoxelCoordinate = new Vector3I(neighborVoxelPosition.X - neighborChunkPosition.X,
-                                                                    neighborVoxelPosition.Y - neighborChunkPosition.Y,
-                                                                    neighborVoxelPosition.Z - neighborChunkPosition.Z);
-
-                            if (!neighborsChunks.TryGetValue(neighborChunkCoordinate, out Chunk neighborChunk))
+                            if (neighborVoxelCoordinate.X < 0 || neighborVoxelCoordinate.X >= Chunk.SIZE ||
+                                neighborVoxelCoordinate.Y < 0 || neighborVoxelCoordinate.Y >= Chunk.SIZE ||
+                                neighborVoxelCoordinate.Z < 0 || neighborVoxelCoordinate.Z >= Chunk.SIZE)
                             {
-                                neighborVoxel = new Voxel();
+                                Vector3I neighborChunkCoordinate = coordinate + face.Direction;
+                                Vector3I neighborChunkPosition = ChunkManager.ConvertToChunkPos(neighborChunkCoordinate);
+
+                                Vector3I voxelPosition = Chunk.ConvertToVoxelPos(coordinate,voxelCoordinate);
+
+                                Vector3I neighborVoxelPosition = voxelPosition + face.Direction;
+                                neighborVoxelCoordinate = new Vector3I(neighborVoxelPosition.X - neighborChunkPosition.X,
+                                                                        neighborVoxelPosition.Y - neighborChunkPosition.Y,
+                                                                        neighborVoxelPosition.Z - neighborChunkPosition.Z);
+
+                                if (!data.neighborChunks.TryGetValue(neighborChunkCoordinate, out Chunk neighborChunk))
+                                {
+                                    neighborVoxel = new Voxel();
+                                }
+                                else
+                                {
+                                    neighborVoxel = neighborChunk.GetVoxel(neighborVoxelCoordinate);    
+                                }
                             }
                             else
                             {
-                                neighborVoxel = neighborChunk.GetVoxel(neighborVoxelCoordinate);    
+                                neighborVoxel = data.originChunk.GetVoxel(neighborVoxelCoordinate);
                             }
+
+                            if(neighborVoxel.Type != VoxelTypeEnum.Air)
+                                continue;
+
+                            Color color = GetFaceColor(voxel.Type, face.Normal);
+
+                            AddFace(surface, new Vector3(x,y,z), face, color);
+
+                            hasGeometry = true;
                         }
-                        else
-                        {
-                            neighborVoxel = chunk.GetVoxel(neighborVoxelCoordinate);
-                        }
-
-                        if(neighborVoxel.Type != VoxelTypeEnum.Air)
-                            continue;
-
-                        Color color = GetFaceColor(voxel.Type, face.Normal);
-
-                        AddFace(surface, new Vector3(x,y,z), face, color);
-
-                        hasGeometry = true;
                     }
                 }
             }
+            if (!hasGeometry)
+                return arrayMeshes;
+        
+            arrayMeshes.Add(coordinate,surface.Commit());
         }
-        if (!hasGeometry)
-            return new ArrayMesh();
-    
-        return surface.Commit();
+
+        return arrayMeshes;
     }
     
-    private void AddFace(SurfaceTool surface, Vector3 origin, Face face, Color color)
+    private static void AddFace(SurfaceTool surface, Vector3 origin, Face face, Color color)
     {
         // First triangle
         AddVertex(surface, origin + face.A, face.Normal, color);
@@ -179,14 +186,14 @@ public partial class ChunkRender : StaticBody3D
 
     }
 
-    private void AddVertex(SurfaceTool surface, Vector3 position, Vector3 normal, Color color)
+    private static void AddVertex(SurfaceTool surface, Vector3 position, Vector3 normal, Color color)
     {
         surface.SetNormal(normal);
         surface.SetColor(color);
         surface.AddVertex(position);
     }
 
-    public Color GetFaceColor(VoxelTypeEnum type, Vector3 normal)
+    public static Color GetFaceColor(VoxelTypeEnum type, Vector3 normal)
     {
         return type switch
         {
@@ -206,16 +213,21 @@ public partial class ChunkRender : StaticBody3D
         };
     }	
 
-    public void CreateChunkMesh(Vector3I coordinate,ArrayMesh arrayMesh)
+    public void CreateChunksMesh(Dictionary<Vector3I,ArrayMesh> arrayMeshes)
     {
-        standardMaterial3D.VertexColorUseAsAlbedo = true;
+        foreach((Vector3I coordinate,ArrayMesh arrayMesh) in arrayMeshes)
+        {
+            standardMaterial3D.VertexColorUseAsAlbedo = true;
 
-        MeshInstance3D meshInstance3D = new();
-        meshInstance3D.Mesh = arrayMesh;
-        meshInstance3D.MaterialOverride = standardMaterial3D;
+            MeshInstance3D meshInstance3D = new();
+            meshInstance3D.Mesh = arrayMesh;
+            meshInstance3D.MaterialOverride = standardMaterial3D;
+            Vector3I position = ChunkManager.ConvertToChunkPos(coordinate);
+            meshInstance3D.Position = position;
 
-        meshInstance3D.Name = $"mesh({coordinate.X},{coordinate.Y},{coordinate.Z})";
+            meshInstance3D.Name = $"mesh({position.X},{position.Y},{position.Z})";
 
-        AddChild(meshInstance3D);
+            AddChild(meshInstance3D);
+        }
     }
 }
