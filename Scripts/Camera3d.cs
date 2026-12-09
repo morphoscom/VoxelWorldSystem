@@ -54,7 +54,12 @@ public partial class Camera3d : Camera3D
         if (Input.IsKeyPressed(Key.D))
             direction += GlobalTransform.Basis.X;
 
-        direction.Y = 0;
+        if (Input.IsKeyPressed(Key.Space))
+            direction += Vector3.Up;
+
+        if (Input.IsKeyPressed(Key.Ctrl))
+            direction += Vector3.Down;
+
         direction = direction.Normalized();
 
         GlobalPosition += direction * MoveSpeed * (float)delta;

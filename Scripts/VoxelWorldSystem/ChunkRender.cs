@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 public partial class ChunkRender : StaticBody3D
@@ -228,6 +229,17 @@ public partial class ChunkRender : StaticBody3D
             meshInstance3D.Name = $"mesh({position.X},{position.Y},{position.Z})";
 
             AddChild(meshInstance3D);
+        }
+    }
+
+    public void RemoveChunksMesh(List<Vector3I> coordinates)
+    {
+        foreach(Vector3I coordinate in coordinates)
+        {
+            Vector3I position = ChunkManager.ConvertToChunkPos(coordinate);
+            MeshInstance3D meshInstance3D = GetNodeOrNull<MeshInstance3D>($"mesh({position.X},{position.Y},{position.Z})");
+
+            meshInstance3D.Free();
         }
     }
 }

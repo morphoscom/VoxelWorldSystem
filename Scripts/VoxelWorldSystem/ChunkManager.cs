@@ -71,15 +71,19 @@ public static class ChunkManager
 		}
 	}
 
-	public static void RemoveChunks(List<Vector3I> coordinates)
+	public static List<Vector3I> RemoveChunks(List<Vector3I> coordinates)
 	{
+		List<Vector3I> newCoordinates = new();
+
 		foreach (Vector3I coordinate in coordinates)
 		{
 			if(!_chunks.ContainsKey(coordinate))
 				continue;
 
 			_chunks.Remove(coordinate);
+			newCoordinates.Add(coordinate);
 		}	
+		return newCoordinates;
 	}
 
 	public static Dictionary<Vector3I,Chunk> GetNeighborChunks(Vector3I coordinate)
@@ -91,7 +95,7 @@ public static class ChunkManager
 
 		foreach (Vector3I direction in _cubeDirs)
 		{
-			if (!_chunks.TryGetValue(coordinate + direction, out Chunk neighborChunk))
+			if (_chunks.TryGetValue(coordinate + direction, out Chunk neighborChunk))
 			{
 				neighborChunks.Add(coordinate + direction, neighborChunk);
 			}

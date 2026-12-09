@@ -4,8 +4,8 @@ using System.Collections.Generic;
 
 public partial class WorldManager : Node
 {
-	private Dictionary<Vector3I,Chunk> _addedChunks = new();
-	private readonly Dictionary<Vector3I,Chunk> _removedChunks = new();
+	private Dictionary<Vector3I,Chunk> _chunksToAdd = new();
+	private List<Vector3I> _ChunksToRemove = new();
 	private ChunkWatcher _chunkWatcher;
 	private ChunkRender _chunkRender;
 
@@ -16,15 +16,18 @@ public partial class WorldManager : Node
 
 	public void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
-		_addedChunks = ChunkManager.CreateAndReturnChunks(coordinatesToAdd);
-		ChunkManager.RemoveChunks(coordinatesToRemove);
+		_chunksToAdd = ChunkManager.CreateAndReturnChunks(coordinatesToAdd);
+		_ChunksToRemove = ChunkManager.RemoveChunks(coordinatesToRemove);
 
-		_addedChunks = TerrainGenerator.GenerateTerrain(_addedChunks);
+		Dictionary<Vector3I,Chunk> addedChunks = new();
+		List<Vector3I> removedChunks = new();
 
-		ChunkManager.AddChunks(_addedChunks);
+		addedChunks = TerrainGenerator.GenerateTerrain(_chunksToAdd);
+
+		ChunkManager.AddChunks(addedChunks);
 
 		Dictionary<Vector3I, (Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> data = new(); 
-		foreach ((Vector3I coordinate, Chunk chunk) in _addedChunks)
+		foreach ((Vector3I coordinate, Chunk chunk) in addedChunks)
 		{
 			data.Add(coordinate,(chunk, ChunkManager.GetNeighborChunks(coordinate)));
 		}
@@ -33,6 +36,9 @@ public partial class WorldManager : Node
 
 		_chunkRender.CreateChunksMesh(arrayMeshes);
 		
+		removedChunks = ChunkManager.RemoveChunks(_ChunksToRemove);
+		
+		_chunkRender.RemoveChunksMesh(removedChunks);
 	}
 
 	public override void _Ready()
