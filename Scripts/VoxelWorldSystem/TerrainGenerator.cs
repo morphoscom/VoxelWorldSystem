@@ -17,29 +17,16 @@ public static class TerrainGenerator
 		_fastNoiseLite.Seed = _seed;
 	}
 
-	public static Vector3I ConvertToChunkPos(Vector3I chunkCoordinate)
-	{
-		return chunkCoordinate * Chunk.SIZE;
-	}
-
-	public static Vector3I ConvertToVoxelPos(Vector3I chunkCoordinate, Vector3I voxelCoordinate)
-	{
-		return ConvertToChunkPos(chunkCoordinate) + voxelCoordinate;
-	}
-
 	public static Chunk GenerateTerrain(Vector3I chunkCoordinate, Chunk chunk)
 	{
-		Vector3I voxelCoordinate;
-		Vector3I voxelPosition;
-
 		for (int x = 0; x < Chunk.SIZE;x++)
 		{
 			for (int y = 0; y < Chunk.SIZE;y++)
 			{
 				for (int z = 0; z < Chunk.SIZE;z++)
 				{
-					voxelCoordinate = new Vector3I(x,y,z);
-					voxelPosition = ConvertToVoxelPos(chunkCoordinate, voxelCoordinate); 
+					Vector3I voxelCoordinate = new Vector3I(x,y,z);
+					Vector3I voxelPosition = Chunk.ConvertToVoxelPos(chunkCoordinate, voxelCoordinate); 
 
 					int valueY = (int)(_fastNoiseLite.GetNoise2D(voxelPosition.X,voxelPosition.Z) * _amplitude + _offset);
 

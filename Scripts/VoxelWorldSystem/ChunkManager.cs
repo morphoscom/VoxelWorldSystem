@@ -6,6 +6,12 @@ public static class ChunkManager
 {
 	private static readonly Dictionary<Vector3I, Chunk> _chunks = new();
 
+	// Возможно перенести в новый соответсвующий класс с методами инструментами
+	public static Vector3I ConvertToChunkPos(Vector3I chunkCoordinate)
+	{
+		return chunkCoordinate * Chunk.SIZE;
+	}
+
 	public static void AddChunk(Vector3I coordinate)
 	{
 		if(_chunks.ContainsKey(coordinate))

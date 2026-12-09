@@ -29,4 +29,15 @@ public partial class Chunk
 			return 0;
 		}
 	}
+
+	// Возможно перенести в новый соответсвующий класс с методами инструментами
+	public static Vector3I ConvertToVoxelPos(Vector3I chunkCoordinate, Vector3I voxelCoordinate)
+	{
+		return ChunkManager.ConvertToChunkPos(chunkCoordinate) + voxelCoordinate;
+	}
+
+	public static Vector3I ConvertToVoxelCoordinate(Vector3I chunkCoordinate, Vector3I voxelCoordinate)
+	{
+		return ChunkManager.ConvertToChunkPos(chunkCoordinate) + voxelCoordinate;
+	}
 }
