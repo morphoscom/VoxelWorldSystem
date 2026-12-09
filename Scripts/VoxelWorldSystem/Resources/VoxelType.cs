@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-public enum VoxelType : ushort
+public enum VoxelTypeEnum : ushort
 {
 	Air,
 	Grass,

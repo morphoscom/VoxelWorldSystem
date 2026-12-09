@@ -13,6 +13,9 @@ public partial class WorldManager : Node
 
 	public void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
+		ChunkManager.AddChunks(coordinatesToAdd);
+		ChunkManager.RemoveChunks(coordinatesToRemove);
+
 		
 	}
 

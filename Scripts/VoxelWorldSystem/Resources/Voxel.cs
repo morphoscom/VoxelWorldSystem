@@ -3,5 +3,10 @@ using System;
 
 public struct Voxel
 {
-	VoxelType voxelType;
+	public VoxelTypeEnum VoxelType;
+
+	public Voxel(VoxelTypeEnum voxelType)
+	{
+		VoxelType = voxelType;
+	}
 }

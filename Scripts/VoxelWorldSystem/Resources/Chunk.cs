@@ -1,9 +1,32 @@
 using Godot;
 using System;
-using System.Drawing;
 
 public partial class Chunk
 {
 	public const byte SIZE = 16; 
-	private Voxel[] _voxels = new Voxel[SIZE * SIZE * SIZE]; 
+	private Voxel[] _voxels = new Voxel[SIZE * SIZE * SIZE];
+	public Voxel GetVoxel(Vector3I coordinate)
+	{
+		return _voxels[CoordinateToIndex(coordinate)];
+	}
+
+	public void SetVoxel(Vector3I coordinate, VoxelTypeEnum voxelType)
+	{
+		Voxel voxel = new(voxelType);
+		_voxels[CoordinateToIndex(coordinate)] = voxel;
+	}
+
+	private int CoordinateToIndex(Vector3I coordinate)
+	{
+		if (coordinate.X >= 0 && coordinate.X < SIZE &&
+			coordinate.Y >= 0 && coordinate.Y < SIZE &&
+			coordinate.Z >= 0 && coordinate.Z < SIZE)
+		{
+			return coordinate.X + SIZE * (coordinate.Y + SIZE * coordinate.Z);	
+		}
+		else
+		{
+			return 0;
+		}
+	}
 }
