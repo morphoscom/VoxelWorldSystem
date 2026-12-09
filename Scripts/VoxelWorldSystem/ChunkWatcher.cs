@@ -8,9 +8,10 @@ public partial class ChunkWatcher : Node
 	public byte Radius = 1;
 	[Export]
 	public Node3D target;
+	public event Action<List<Vector3I>, List<Vector3I>> CoordinatesChanged; 
+	private bool isOn = false;
 	private Vector3I _targetCoordinate;
 	private HashSet<Vector3I> _visibleCoordinates = new();
-	private bool isOn = false;
 	private List<Vector3I> _coordinatesToAdd = new();
 	private List<Vector3I> _coordinatesToRemove = new();
 
@@ -21,14 +22,12 @@ public partial class ChunkWatcher : Node
 
 	public void Start()
 	{
-		isOn = true;
-		SetPhysicsProcess(isOn);
+		SetPhysicsProcess(isOn = true);
 	}
 
 	public void Stop()
 	{
-		isOn = false;
-		SetPhysicsProcess(isOn);
+		SetPhysicsProcess(isOn = false);
 	}
 
 	private void TargetChunkCoordinateChanged()
@@ -45,7 +44,7 @@ public partial class ChunkWatcher : Node
 					int dy = coordY - _targetCoordinate.Y;
 					int dz = coordZ - _targetCoordinate.Z;
 
-					if (dx * dx + dy * dy + dz * dz < Radius * Radius)
+					if (dx * dx + dy * dy + dz * dz <= Radius * Radius)
 					{
 						newVisibleCoordinates.Add(new Vector3I(coordX,coordY,coordZ));
 					}
@@ -72,8 +71,11 @@ public partial class ChunkWatcher : Node
 		}
 
 		_visibleCoordinates = newVisibleCoordinates;
-		GD.Print(_coordinatesToAdd.ToString());
-		GD.Print(_coordinatesToRemove.ToString());
+		
+		CoordinatesChanged?.Invoke(_coordinatesToAdd,_coordinatesToRemove);
+
+		_coordinatesToAdd.Clear();
+		_coordinatesToRemove.Clear();
 	}
 
     public override void _PhysicsProcess(double delta)
@@ -83,9 +85,9 @@ public partial class ChunkWatcher : Node
 
 		Vector3 position = target.Position;
 
-		Vector3I newCoordinate = new Vector3I((int)Math.Ceiling(position.X / 10),
-											(int)Math.Ceiling(position.Y / 10),
-											(int)Math.Ceiling(position.Z / 10));
+		Vector3I newCoordinate = new Vector3I(Mathf.FloorToInt(position.X / 10),
+											Mathf.FloorToInt(position.Y / 10),
+											Mathf.FloorToInt(position.Z / 10));
 
 		if (_targetCoordinate == newCoordinate)
 			return;
@@ -93,5 +95,4 @@ public partial class ChunkWatcher : Node
 		_targetCoordinate = newCoordinate;
 		TargetChunkCoordinateChanged();
     }
-
 }

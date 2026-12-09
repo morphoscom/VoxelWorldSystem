@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b8qmow28fnwhb" path="res://Scripts/VoxelWorldSystem/ChunkWatcher.cs" id="1_e2o6t"]
 [ext_resource type="Script" uid="uid://cx5ll3r3xgcmi" path="res://Scripts/VoxelWorldSystem/WorldManager.cs" id="1_feb5d"]
+[ext_resource type="Script" uid="uid://bl35ekmds15k1" path="res://Scripts/Camera3d.cs" id="2_feb5d"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_e2o6t"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -14,24 +15,6 @@ sky_material = SubResource("ProceduralSkyMaterial_e2o6t")
 background_mode = 2
 sky = SubResource("Sky_feb5d")
 glow_enabled = true
-
-[sub_resource type="CSharpScript" id="CSharpScript_fc0e3"]
-script/source = "using Godot;
-using System;
-
-public partial class Camera3d : Camera3D
-{
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-	}
-
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
-}
-"
 
 [node name="Game" type="Node" unique_id=1241964930]
 script = ExtResource("1_feb5d")
@@ -47,4 +30,4 @@ script = ExtResource("1_e2o6t")
 target = NodePath("../Camera3D")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1360580264]
-script = SubResource("CSharpScript_fc0e3")
+script = ExtResource("2_feb5d")
