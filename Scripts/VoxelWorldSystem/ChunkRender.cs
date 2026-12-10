@@ -165,7 +165,7 @@ public partial class ChunkRender : StaticBody3D
                 }
             }
             if (!hasGeometry)
-                return arrayMeshes;
+                continue;
         
             arrayMeshes.Add(coordinate,surface.Commit());
         }
@@ -238,6 +238,9 @@ public partial class ChunkRender : StaticBody3D
         {
             Vector3I position = ChunkManager.ConvertToChunkPos(coordinate);
             MeshInstance3D meshInstance3D = GetNodeOrNull<MeshInstance3D>($"mesh({position.X},{position.Y},{position.Z})");
+
+            if (meshInstance3D == null) 
+                continue;
 
             meshInstance3D.Free();
         }

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public partial class WorldManager : Node
 {
 	private Dictionary<Vector3I,Chunk> _chunksToAdd = new();
-	private List<Vector3I> _ChunksToRemove = new();
+	private List<Vector3I> _chunksToRemove = new();
 	private ChunkWatcher _chunkWatcher;
 	private ChunkRender _chunkRender;
 
@@ -17,12 +17,9 @@ public partial class WorldManager : Node
 	public void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
 		_chunksToAdd = ChunkManager.CreateAndReturnChunks(coordinatesToAdd);
-		_ChunksToRemove = ChunkManager.RemoveChunks(coordinatesToRemove);
+		_chunksToRemove = ChunkManager.RemoveChunks(coordinatesToRemove);
 
-		Dictionary<Vector3I,Chunk> addedChunks = new();
-		List<Vector3I> removedChunks = new();
-
-		addedChunks = TerrainGenerator.GenerateTerrain(_chunksToAdd);
+		Dictionary<Vector3I,Chunk> addedChunks = TerrainGenerator.GenerateTerrain(_chunksToAdd);
 
 		ChunkManager.AddChunks(addedChunks);
 
@@ -36,9 +33,7 @@ public partial class WorldManager : Node
 
 		_chunkRender.CreateChunksMesh(arrayMeshes);
 		
-		removedChunks = ChunkManager.RemoveChunks(_ChunksToRemove);
-		
-		_chunkRender.RemoveChunksMesh(removedChunks);
+		_chunkRender.RemoveChunksMesh(_chunksToRemove);
 	}
 
 	public override void _Ready()

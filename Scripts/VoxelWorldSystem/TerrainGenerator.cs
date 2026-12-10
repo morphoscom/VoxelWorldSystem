@@ -49,7 +49,7 @@ public static class TerrainGenerator
 						{
 							chunk.SetVoxel(voxelCoordinate,VoxelTypeEnum.Dirt);
 						}
-						else if(depth <= 50)
+						else if(depth > 5)
 						{
 							chunk.SetVoxel(voxelCoordinate,VoxelTypeEnum.Stone);
 						}

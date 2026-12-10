@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public partial class ChunkWatcher : Node
 {
 	[Export]
-	public byte Radius = 1;
+	public byte Radius = 5;
 	[Export]
 	public Node3D target;
 	public event Action<List<Vector3I>, List<Vector3I>> CoordinatesChanged; 
@@ -14,11 +14,7 @@ public partial class ChunkWatcher : Node
 	private HashSet<Vector3I> _visibleCoordinates = new();
 	private List<Vector3I> _coordinatesToAdd = new();
 	private List<Vector3I> _coordinatesToRemove = new();
-
-    public override void _Ready()
-    {
-        SetPhysicsProcess(isOn);
-    }
+	private bool isInit = false;
 
 	public void Start()
 	{
@@ -78,6 +74,11 @@ public partial class ChunkWatcher : Node
 		_coordinatesToRemove.Clear();
 	}
 
+    public override void _Ready()
+    {
+        SetPhysicsProcess(isOn);
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         if (target == null)
@@ -85,12 +86,16 @@ public partial class ChunkWatcher : Node
 
 		Vector3 position = target.Position;
 
-		Vector3I newCoordinate = new Vector3I(Mathf.FloorToInt(position.X / 10),
-											Mathf.FloorToInt(position.Y / 10),
-											Mathf.FloorToInt(position.Z / 10));
+		Vector3I newCoordinate = new Vector3I(Mathf.FloorToInt(position.X / Chunk.SIZE),
+											Mathf.FloorToInt(position.Y / Chunk.SIZE),
+											Mathf.FloorToInt(position.Z / Chunk.SIZE));
 
-		if (_targetCoordinate == newCoordinate)
+		if (_targetCoordinate == newCoordinate && isInit)
+		{
 			return;
+		}
+
+		isInit = true;
 
 		_targetCoordinate = newCoordinate;
 		TargetChunkCoordinateChanged();
