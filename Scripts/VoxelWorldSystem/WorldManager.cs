@@ -7,7 +7,7 @@ public partial class WorldManager : Node
 	private Dictionary<Vector3I,Chunk> _chunksToAdd = new();
 	private List<Vector3I> _chunksToRemove = new();
 	private ChunkWatcher _chunkWatcher;
-	private ChunkRender _chunkRender;
+	private ChunkRenderer _chunkRender;
 
 	public void StartInstruments()
 	{
@@ -23,7 +23,7 @@ public partial class WorldManager : Node
 			data.Add(coordinate,(chunk, ChunkManager.GetNeighborChunks(coordinate)));
 		}
 
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkRender.Build(data);
+		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkMesher.Build(data);
 
 		return arrayMeshes;
 	}
@@ -38,7 +38,7 @@ public partial class WorldManager : Node
 
 		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(addedChunks);
 
-		_chunkRender.CreateAndAddMeshes(arrayMeshes);
+		_chunkRender.AddMeshes(arrayMeshes);
 	}
 
 	private void RemoveChunksAndMeshes(List<Vector3I> coordinatesToRemove)
@@ -60,7 +60,7 @@ public partial class WorldManager : Node
         _chunkWatcher = GetNode<ChunkWatcher>("ChunkWatcher");
 		_chunkWatcher.CoordinatesChanged += OnCoordinatesChanged;
 
-		_chunkRender = GetNode<ChunkRender>("ChunkRender");
+		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
 		StartInstruments();
     }

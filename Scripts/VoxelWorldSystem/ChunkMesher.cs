@@ -1,15 +1,9 @@
 using Godot;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 
-public partial class ChunkRender : StaticBody3D
+public static class ChunkMesher
 {
-    private static readonly StandardMaterial3D standardMaterial3D = new()
-    {
-        VertexColorUseAsAlbedo = true
-    };
-
 	private readonly struct Face
     {
         public Vector3I Direction {get;}
@@ -92,7 +86,7 @@ public partial class ChunkRender : StaticBody3D
         )
     };
     // TODO: Сместить координаты на (0,0,0) для экономии памяти на больших растояниях
-    static public Dictionary<Vector3I,ArrayMesh> Build(Dictionary<Vector3I,(Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> chunks)
+    public static Dictionary<Vector3I,ArrayMesh> Build(Dictionary<Vector3I,(Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> chunks)
     {
         Dictionary<Vector3I,ArrayMesh> arrayMeshes = new();
 
@@ -213,36 +207,4 @@ public partial class ChunkRender : StaticBody3D
             _ => Colors.Magenta
         };
     }	
-
-    public void CreateAndAddMeshes(Dictionary<Vector3I,ArrayMesh> arrayMeshes)
-    {
-        foreach((Vector3I coordinate,ArrayMesh arrayMesh) in arrayMeshes)
-        {
-            standardMaterial3D.VertexColorUseAsAlbedo = true;
-
-            MeshInstance3D meshInstance3D = new();
-            meshInstance3D.Mesh = arrayMesh;
-            meshInstance3D.MaterialOverride = standardMaterial3D;
-            Vector3I position = ChunkManager.ConvertToChunkPos(coordinate);
-            meshInstance3D.Position = position;
-
-            meshInstance3D.Name = $"mesh({position.X},{position.Y},{position.Z})";
-
-            AddChild(meshInstance3D);
-        }
-    }
-
-    public void RemoveMeshes(List<Vector3I> coordinates)
-    {
-        foreach(Vector3I coordinate in coordinates)
-        {
-            Vector3I position = ChunkManager.ConvertToChunkPos(coordinate);
-            MeshInstance3D meshInstance3D = GetNodeOrNull<MeshInstance3D>($"mesh({position.X},{position.Y},{position.Z})");
-
-            if (meshInstance3D == null) 
-                continue;
-
-            meshInstance3D.Free();
-        }
-    }
 }
