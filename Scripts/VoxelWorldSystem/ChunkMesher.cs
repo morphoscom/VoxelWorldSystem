@@ -4,25 +4,6 @@ using System.Collections.Generic;
 
 public static class ChunkMesher
 {
-	private readonly struct Face
-    {
-        public Vector3I Direction {get;}
-        public Vector3 A {get;}
-        public Vector3 B {get;}
-        public Vector3 C {get;}
-        public Vector3 D {get;}
-        public Vector3 Normal {get;}
-
-        public Face(Vector3I direction, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
-        {
-            Direction = direction;
-            A = a;
-            B = b;
-            C = c;
-            D = d;
-            Normal = normal;
-        }
-    }
     private static readonly Face[] _faces =
     {
         // Right (+X)
@@ -85,6 +66,7 @@ public static class ChunkMesher
             Vector3.Forward
         )
     };
+    
     // TODO: Сместить координаты на (0,0,0) для экономии памяти на больших растояниях
     public static Dictionary<Vector3I,ArrayMesh> Build(Dictionary<Vector3I,(Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> chunks)
     {
@@ -123,7 +105,7 @@ public static class ChunkMesher
                                 neighborVoxelCoordinate.Z < 0 || neighborVoxelCoordinate.Z >= Chunk.SIZE)
                             {
                                 Vector3I neighborChunkCoordinate = coordinate + face.Direction;
-                                Vector3I neighborChunkPosition = ChunkManager.ConvertToChunkPos(neighborChunkCoordinate);
+                                Vector3I neighborChunkPosition = ChunkStorage.ConvertToChunkPos(neighborChunkCoordinate);
 
                                 Vector3I voxelPosition = Chunk.ConvertToVoxelPos(coordinate,voxelCoordinate);
 

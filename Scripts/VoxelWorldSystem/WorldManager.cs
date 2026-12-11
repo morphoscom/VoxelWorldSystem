@@ -20,7 +20,7 @@ public partial class WorldManager : Node
 
 		foreach ((Vector3I coordinate, Chunk chunk) in addedChunks)
 		{
-			data.Add(coordinate,(chunk, ChunkManager.GetNeighborChunks(coordinate)));
+			data.Add(coordinate,(chunk, ChunkStorage.GetNeighborChunks(coordinate)));
 		}
 
 		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkMesher.Build(data);
@@ -30,11 +30,11 @@ public partial class WorldManager : Node
 
 	private void CreateChunksAndMeshes(List<Vector3I> coordinatesToAdd)
 	{
-		_chunksToAdd = ChunkManager.CreateChunksFromVectors(coordinatesToAdd);
+		_chunksToAdd = ChunkStorage.CreateChunksFromVectors(coordinatesToAdd);
 
 		Dictionary<Vector3I,Chunk> addedChunks = TerrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
 
-		ChunkManager.AddChunks(addedChunks);
+		ChunkStorage.AddChunks(addedChunks);
 
 		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(addedChunks);
 
@@ -43,7 +43,7 @@ public partial class WorldManager : Node
 
 	private void RemoveChunksAndMeshes(List<Vector3I> coordinatesToRemove)
 	{
-		_chunksToRemove = ChunkManager.RemoveChunksFromVectors(coordinatesToRemove);
+		_chunksToRemove = ChunkStorage.RemoveChunksFromVectors(coordinatesToRemove);
 
 		_chunkRender.RemoveMeshes(_chunksToRemove);
 	}

@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public static class ChunkManager
+public static class ChunkStorage
 {
 	private static readonly Dictionary<Vector3I, Chunk> _chunks = new();
 	private static readonly List<Vector3I> _cubeDirs = new(){Vector3I.Right,Vector3I.Left,Vector3I.Up,Vector3I.Down,Vector3I.Forward,Vector3I.Back};

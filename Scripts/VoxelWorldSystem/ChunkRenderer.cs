@@ -19,7 +19,7 @@ public partial class ChunkRenderer : StaticBody3D
             MeshInstance3D meshInstance3D = new();
             meshInstance3D.Mesh = arrayMesh;
             meshInstance3D.MaterialOverride = standardMaterial3D;
-            Vector3I position = ChunkManager.ConvertToChunkPos(coordinate);
+            Vector3I position = ChunkStorage.ConvertToChunkPos(coordinate);
             meshInstance3D.Position = position;
 
             meshInstance3D.Name = $"mesh({position.X},{position.Y},{position.Z})";
@@ -32,7 +32,7 @@ public partial class ChunkRenderer : StaticBody3D
     {
         foreach(Vector3I coordinate in coordinates)
         {
-            Vector3I position = ChunkManager.ConvertToChunkPos(coordinate);
+            Vector3I position = ChunkStorage.ConvertToChunkPos(coordinate);
             MeshInstance3D meshInstance3D = GetNodeOrNull<MeshInstance3D>($"mesh({position.X},{position.Y},{position.Z})");
 
             if (meshInstance3D == null) 
