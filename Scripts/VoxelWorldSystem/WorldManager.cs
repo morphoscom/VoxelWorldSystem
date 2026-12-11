@@ -6,7 +6,7 @@ public partial class WorldManager : Node
 {
 	private Dictionary<Vector3I,Chunk> _chunksToAdd = new();
 	private List<Vector3I> _chunksToRemove = new();
-	private ChunkWatcher _chunkWatcher;
+	private ChunkTracker _chunkWatcher;
 	private ChunkRenderer _chunkRender;
 
 	public void StartInstruments()
@@ -57,7 +57,7 @@ public partial class WorldManager : Node
 	}
 	public override void _Ready()
     {
-        _chunkWatcher = GetNode<ChunkWatcher>("ChunkWatcher");
+        _chunkWatcher = GetNode<ChunkTracker>("ChunkWatcher");
 		_chunkWatcher.CoordinatesChanged += OnCoordinatesChanged;
 
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");

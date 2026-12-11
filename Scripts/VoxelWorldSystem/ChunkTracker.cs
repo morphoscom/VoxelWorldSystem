@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public partial class ChunkWatcher : Node
+public partial class ChunkTracker : Node
 {
 	[Export]
 	public byte Radius = 5;
