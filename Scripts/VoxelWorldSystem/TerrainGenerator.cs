@@ -18,7 +18,7 @@ public static class TerrainGenerator
 		_fastNoiseLite.Seed = _seed;
 	}
 
-	public static Dictionary<Vector3I,Chunk> GenerateTerrain(Dictionary<Vector3I,Chunk> chunks)
+	public static Dictionary<Vector3I,Chunk> GenerateTerrainForChunks(Dictionary<Vector3I,Chunk> chunks)
 	{
 		Dictionary<Vector3I,Chunk> newChunks = new();
 

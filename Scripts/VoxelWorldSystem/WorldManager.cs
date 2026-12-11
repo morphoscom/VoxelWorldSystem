@@ -32,7 +32,7 @@ public partial class WorldManager : Node
 	{
 		_chunksToAdd = ChunkManager.CreateChunksFromVectors(coordinatesToAdd);
 
-		Dictionary<Vector3I,Chunk> addedChunks = TerrainGenerator.GenerateTerrain(_chunksToAdd);
+		Dictionary<Vector3I,Chunk> addedChunks = TerrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
 
 		ChunkManager.AddChunks(addedChunks);
 
