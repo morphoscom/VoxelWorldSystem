@@ -13,19 +13,15 @@ public static class ChunkManager
 		return chunkCoordinate * Chunk.SIZE;
 	}
 
-	public static Dictionary<Vector3I,Chunk> CreateChunk(Vector3I coordinate)
+	public static Dictionary<Vector3I,Chunk> CreateChunkFromVector(Vector3I coordinate)
 	{
-		Dictionary<Vector3I,Chunk> addedChunk = new();
+		Dictionary<Vector3I,Chunk> createdChunk = new();
 
-		if(_chunks.ContainsKey(coordinate))
-			return addedChunk;
-		
 		Chunk chunk = new();
-		_chunks.Add(coordinate,chunk);
 
-		addedChunk.Add(coordinate, chunk);
+		createdChunk.Add(coordinate, chunk);
 
-		return addedChunk;
+		return createdChunk;
 	}
 
 	public static void AddChunk(Vector3I coordinate, Chunk chunk)
@@ -44,20 +40,17 @@ public static class ChunkManager
 		_chunks.Remove(coordinate);
 	}
 
-	public static Dictionary<Vector3I,Chunk> CreateAndReturnChunks(List<Vector3I> coordinates)
+	public static Dictionary<Vector3I,Chunk> CreateChunksFromVectors(List<Vector3I> coordinates)
 	{
-		Dictionary<Vector3I,Chunk> addedChunks = new();
+		Dictionary<Vector3I,Chunk> createdChunks = new();
 
 		foreach (Vector3I coordinate in coordinates)
 		{
-			if(_chunks.ContainsKey(coordinate))
-			continue;
-		
 			Chunk chunk = new();
-			addedChunks.Add(coordinate,chunk);
+			createdChunks.Add(coordinate,chunk);
 		}
 
-		return addedChunks;
+		return createdChunks;
 	}
 
 	public static void AddChunks(Dictionary<Vector3I, Chunk> chunks)
@@ -71,9 +64,9 @@ public static class ChunkManager
 		}
 	}
 
-	public static List<Vector3I> RemoveChunks(List<Vector3I> coordinates)
+	public static List<Vector3I> RemoveChunksFromVectors(List<Vector3I> coordinates)
 	{
-		List<Vector3I> newCoordinates = new();
+		List<Vector3I> RemovedChunkCoordinates = new();
 
 		foreach (Vector3I coordinate in coordinates)
 		{
@@ -81,9 +74,9 @@ public static class ChunkManager
 				continue;
 
 			_chunks.Remove(coordinate);
-			newCoordinates.Add(coordinate);
+			RemovedChunkCoordinates.Add(coordinate);
 		}	
-		return newCoordinates;
+		return RemovedChunkCoordinates;
 	}
 
 	public static Dictionary<Vector3I,Chunk> GetNeighborChunks(Vector3I coordinate)

@@ -214,7 +214,7 @@ public partial class ChunkRender : StaticBody3D
         };
     }	
 
-    public void CreateChunksMesh(Dictionary<Vector3I,ArrayMesh> arrayMeshes)
+    public void CreateAndAddMeshes(Dictionary<Vector3I,ArrayMesh> arrayMeshes)
     {
         foreach((Vector3I coordinate,ArrayMesh arrayMesh) in arrayMeshes)
         {
@@ -232,7 +232,7 @@ public partial class ChunkRender : StaticBody3D
         }
     }
 
-    public void RemoveChunksMesh(List<Vector3I> coordinates)
+    public void RemoveMeshes(List<Vector3I> coordinates)
     {
         foreach(Vector3I coordinate in coordinates)
         {
